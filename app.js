@@ -125,14 +125,18 @@ function renderFilters() {
     el.innerHTML = el.options[0].outerHTML + [...new Set(values)].sort().map((v) => `<option>${esc(v)}</option>`).join("");
     el.value = cur;
   };
-  fill($("f-cat"), DATA.deals.map((d) => d.category));
-  fill($("f-store"), DATA.deals.map((d) => d.store));
-  for (const id of ["f-cat", "f-store", "f-max", "f-hot", "f-soon", "f-star", "f-hidden"]) $(id).oninput = renderDeals;
+  fill($("f-cat"), allDeals().map((d) => d.category));
+  fill($("f-store"), allDeals().map((d) => d.store));
+  for (const id of ["f-cat", "f-store", "f-max", "f-hot", "f-soon", "f-star", "f-hidden", "f-low"]) $(id).oninput = renderDeals;
 }
+
+// Visible deals plus (optionally) the ones that scored below the cutoff.
+const allDeals = () => DATA.deals.concat(DATA.low_deals || []);
 
 function filtered() {
   const cat = $("f-cat").value, st = $("f-store").value, max = parseFloat($("f-max").value);
-  return DATA.deals.filter((d) =>
+  const pool = $("f-low").checked ? allDeals() : DATA.deals;
+  return pool.filter((d) =>
     (!state.person || d.for_whom === state.person) &&
     (!cat || d.category === cat) &&
     (!st || d.store === st) &&
@@ -150,7 +154,7 @@ function card(d) {
   const also = d.also_at && d.also_at.length
     ? `<div class="also">Also at: ${d.also_at.map((a) => `<a href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener noreferrer">${esc(a.store)} ${money(a.price)}</a>`).join(" · ")}</div>` : "";
   const lowest = d.lowest_seen != null && d.history.length > 1 ? ` · lowest seen ${money(d.lowest_seen)}` : "";
-  return `<article class="card ${d.hot ? "hot" : ""} ${hidden ? "dim" : ""}">
+  return `<article class="card ${d.hot ? "hot" : ""} ${hidden || d.low_reason ? "dim" : ""}">
     <div class="card-head">${img}<div>
       <p class="title">${esc(d.title)}</p>
       <div class="meta">${esc(d.store)} · ${esc(d.condition || "")} · first seen ${ago(d.first_seen)}</div>
@@ -161,6 +165,7 @@ function card(d) {
       ${d.pct_off ? `<span class="off">${d.pct_off}% off</span>` : ""}
       <span class="meta">${lowest}</span></div>
     ${sparkline(d.history)}
+    ${d.low_reason ? `<div class="low">Below cutoff: ${esc(d.low_reason)}</div>` : ""}
     <p class="why">${esc(d.why)}</p>
     ${flags ? `<ul class="flags">${flags}</ul>` : ""}
     <div class="meta">⏳ ${esc(d.urgency || "no stated deadline")}</div>
@@ -177,7 +182,7 @@ function budgetLine() {
   if (!state.person) return "";
   const p = DATA.people.find((x) => x.id === state.person);
   if (!p || p.budget == null) return "";
-  const total = DATA.deals
+  const total = allDeals()
     .filter((d) => d.for_whom === state.person && state.starred.has(d.key) && d.price != null)
     .reduce((sum, d) => sum + d.price, 0);
   const over = total > p.budget ? " — over budget!" : "";
@@ -186,7 +191,7 @@ function budgetLine() {
 
 function renderDeals() {
   const list = filtered();
-  $("count").textContent = `${list.length} deals shown · ${DATA.hidden_count} low-scoring deals hidden automatically` + budgetLine();
+  $("count").textContent = `${list.length} deals shown · ${DATA.hidden_count} low-scoring deals ${$("f-low").checked ? "included (greyed out)" : "hidden — tick Show low scores to see them"}` + budgetLine();
   $("deals").innerHTML = list.map(card).join("") || `<p class="muted">No deals match these filters yet.</p>`;
 }
 

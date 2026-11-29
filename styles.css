@@ -110,3 +110,4 @@ td a { color: var(--accent); }
 
 .foot { margin-top: 24px; font-size: .85rem; color: var(--muted); display: grid; gap: 8px; }
 .foot details div { margin-top: 8px; }
+.low { font-size: .8rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: 4px 8px; }
