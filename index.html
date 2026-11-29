@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Keep search engines away from this page -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Deal Hunter</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Lock screen: the data is encrypted; the passphrase unlocks it in your browser -->
+  <section id="lock" class="lock" hidden>
+    <form id="lock-form" class="lock-card">
+      <h1>Deal Hunter</h1>
+      <p class="muted">Enter your passphrase to unlock.</p>
+      <input id="pass" type="password" autocomplete="current-password" placeholder="Passphrase" required>
+      <label class="check"><input id="remember" type="checkbox" checked> Remember on this device</label>
+      <button type="submit">Unlock</button>
+      <p id="lock-error" class="error" hidden></p>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+    <header class="top">
+      <div>
+        <h1>Deal Hunter</h1>
+        <p id="updated" class="muted small"></p>
+      </div>
+      <span id="status" class="status" title="Last run status"></span>
+    </header>
+
+    <section id="banner" class="banner" hidden></section>
+
+    <section class="panel" id="picks-panel">
+      <h2>Top Picks</h2>
+      <pre id="picks" class="picks"></pre>
+    </section>
+
+    <nav id="people" class="chips" aria-label="Filter by person"></nav>
+
+    <section class="filters">
+      <select id="f-cat" aria-label="Category"><option value="">All categories</option></select>
+      <select id="f-store" aria-label="Store"><option value="">All stores</option></select>
+      <input id="f-max" type="number" inputmode="decimal" placeholder="Max $" aria-label="Max price">
+      <label class="toggle"><input id="f-hot" type="checkbox"> 🔥 Hot</label>
+      <label class="toggle"><input id="f-soon" type="checkbox"> ⏳ Ending soon</label>
+      <label class="toggle"><input id="f-star" type="checkbox"> ★ Starred</label>
+      <label class="toggle"><input id="f-hidden" type="checkbox"> Show hidden</label>
+    </section>
+
+    <p id="count" class="muted small"></p>
+    <section id="deals" class="deals"></section>
+
+    <section class="panel">
+      <h2>Watchlist</h2>
+      <div id="watchlist"></div>
+    </section>
+
+    <footer class="foot">
+      <p id="cost"></p>
+      <details>
+        <summary>Sources &amp; recent runs</summary>
+        <div id="sources"></div>
+        <div id="runs"></div>
+      </details>
+      <button id="lock-btn" class="link">Lock &amp; forget passphrase</button>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
